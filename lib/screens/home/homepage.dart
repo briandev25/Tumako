@@ -28,6 +28,7 @@ class Homepage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Container(
           child: Column(
@@ -66,11 +67,11 @@ class Homepage extends StatelessWidget {
         bottom: true,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 10.0),
-          color: AppColors.secondaryColor,
+          color: AppColors.backgroundColor,
           child: GNav(
             gap: 3.0,
             tabBackgroundColor: Colors.grey.shade200,
-            textStyle: TextStyle(fontSize: 10.0),
+            textStyle: TextStyle(fontSize: 18.0),
             tabs: [
               GButton(icon: Icons.home, text: "Home"),
               GButton(icon: Icons.local_shipping, text: "Shipping"),
