@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:tumako/constants/app_colors.dart';
-//import 'package:tumako/screens/auth/register.dart';
-import 'package:tumako/screens/home/homepage.dart';
+import 'package:tumako/screens/maincontainer.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +19,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: "Tumako",
       theme: ThemeData(primaryColor: AppColors.primaryColor),
-      home: Homepage(),
+      home: const MainContainer(),
       debugShowCheckedModeBanner: false,
     );
   }

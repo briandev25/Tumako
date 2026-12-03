@@ -2,46 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tumako/screens/pick_location.dart';
 import '../widgets/delivery_choice.dart';
 import '../widgets/delivery_query.dart';
-
-List<Map<String, dynamic>> delivery = [
-  {
-    "query": "phase",
-    "hint": "Select construction phase",
-    "choices": [
-      "Foundation",
-      "Walling",
-      "Finishing",
-      "Roofing",
-      "Plumbing",
-      "Electrical",
-      "Landscaping",
-    ],
-  },
-  {
-    "query": "Material Type",
-    "hint": "Select material type",
-    "choices": [
-      "Cement",
-      "Sand",
-      "Ballast",
-      "Steel",
-      "Bricks",
-      "Timber",
-      "Tiles",
-      "Equipments",
-    ],
-  },
-  {
-    "query": "Quantity Type",
-    "hint": "Select quantity type",
-    "choices": ["Per bag", "Per Tonne", "Per Trackload", "Per piece"],
-  },
-  {
-    "query": "Vehicle Type",
-    "hint": "Select vehicle type",
-    "choices": ["PickUp", "Lorry", "Crane Truck", "Tipper", "Crane Truck"],
-  },
-];
+import '../data/delivery_data.dart';
 
 class AddShipment extends StatefulWidget {
   const AddShipment({super.key});
@@ -60,17 +21,37 @@ class _AddShipmentState extends State<AddShipment> {
   String? vehicleType;
   int? quantity;
 
+  final _dateController = TextEditingController();
+
+  @override
+  void dispose() {
+    _dateController.dispose();
+    super.dispose();
+  }
+
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     DateTime? datePicked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2016),
-      lastDate: DateTime(2026),
+      initialDate: _selectedDate ?? today,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365)),
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(
+          datePickerTheme: DatePickerThemeData(
+            backgroundColor: Colors.grey[200],
+            headerBackgroundColor: Colors.grey[200],
+          ),
+        ),
+        child: child!,
+      ),
     );
     if (datePicked != null) {
       setState(() {
         _selectedDate = datePicked;
-        print("Selected date: $_selectedDate");
+        _dateController.text =
+            "${datePicked.day}/${datePicked.month}/${datePicked.year}";
       });
     }
   }
@@ -116,7 +97,7 @@ class _AddShipmentState extends State<AddShipment> {
                       TextFormField(
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          hintText: "Enter quantity",
+                          hintText: "Number of trips or quantity",
                           fillColor: Colors.white,
                           filled: true,
                           border: OutlineInputBorder(
@@ -142,6 +123,7 @@ class _AddShipmentState extends State<AddShipment> {
                       DeliveryQuery(query: "Schedule Date"),
                       TextFormField(
                         readOnly: true,
+                        controller: _dateController,
                         decoration: InputDecoration(
                           hintText: "Select schedule date",
                           fillColor: Colors.white,
@@ -170,6 +152,14 @@ class _AddShipmentState extends State<AddShipment> {
                           ),
                           onPressed: () {
                             if (_formKey.currentState!.validate()) {
+                              debugPrint(
+                                "Shipment form data:\n"
+                                "  Material type: $materialType\n"
+                                "  Quantity type: $quantityType\n"
+                                "  Vehicle type: $vehicleType\n"
+                                "  Quantity: $quantity\n"
+                                " Schedule date: $_selectedDate ",
+                              );
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (context) => PickLocation(),

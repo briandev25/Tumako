@@ -14,8 +14,9 @@ class UserActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 8.0),
-      height: 230,
+      height: MediaQuery.of(context).size.height * 0.25,
       width: double.infinity,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.black,
         borderRadius: BorderRadius.circular(10.0),

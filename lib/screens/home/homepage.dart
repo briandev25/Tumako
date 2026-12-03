@@ -1,36 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:tumako/constants/app_colors.dart';
+import 'package:tumako/screens/add_shipment.dart';
 import 'package:tumako/screens/home/widgets/profile_header.dart';
 import 'package:tumako/screens/home/widgets/user_actions.dart';
 import 'package:tumako/screens/home/widgets/shipment_container.dart';
+import '../../data/shipments_list.dart';
 
 class Homepage extends StatelessWidget {
   Homepage({super.key});
 
-  final List<Map<String, dynamic>> shipments = [
-    {
-      "id": "#12345678",
-      "pickup_date": "9 May 2026",
-      "delivered_date": "9 May 2026",
-      "pickup_location": "Kanyakumari",
-      "drop_location": "Kochi",
-    },
-    {
-      "id": "#87654321",
-      "pickup_date": "10 May 2026",
-      "delivered_date": "11 May 2026",
-      "pickup_location": "Chennai",
-      "drop_location": "Bangalore",
-    },
-  ];
+  void _navigateToScreen(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (context) => screen));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
-        child: Container(
+        child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -46,38 +34,51 @@ class Homepage extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 10.0),
-              Column(
-                children: [
-                  ...shipments.map(
-                    (item) => ShipmentContainer(
+              SizedBox(
+                height: MediaQuery.sizeOf(context).height * 0.38,
+                child: ListView.builder(
+                  itemCount: shipments.length,
+                  itemBuilder: (context, index) {
+                    final item = shipments[index];
+                    return ShipmentContainer(
                       id: item["id"],
                       pickupDate: item["pickup_date"],
                       deliveredDate: item["delivered_date"],
                       pickupLocation: item["pickup_location"],
                       dropLocation: item["drop_location"],
-                    ),
-                  ),
-                ],
+                    );
+                  },
+                ),
               ),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        bottom: true,
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.0),
-          color: AppColors.backgroundColor,
-          child: GNav(
-            gap: 3.0,
-            tabBackgroundColor: Colors.grey.shade200,
-            textStyle: TextStyle(fontSize: 18.0),
-            tabs: [
-              GButton(icon: Icons.home, text: "Home"),
-              GButton(icon: Icons.local_shipping, text: "Shipping"),
-              GButton(icon: Icons.person, text: "Profile"),
-              GButton(icon: Icons.wallet, text: "wallet"),
-            ],
+      bottomNavigationBar: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10.0),
+        color: AppColors.backgroundColor,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          child: SizedBox(
+            width: double.infinity,
+            height: 52.0,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+              ),
+              onPressed: () {
+                _navigateToScreen(context, AddShipment());
+              },
+              icon: Icon(Icons.local_shipping),
+              label: Text(
+                "Book Transit",
+                style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+              ),
+            ),
           ),
         ),
       ),
