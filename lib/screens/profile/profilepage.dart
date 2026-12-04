@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tumako/constants/app_colors.dart';
+import 'package:tumako/screens/auth/login.dart';
 import 'package:tumako/widgets/delivery_query.dart';
 
 class Profilepage extends StatefulWidget {
@@ -18,6 +20,7 @@ class _ProfilepageState extends State<Profilepage> {
   final _phoneController = TextEditingController();
   final _companyController = TextEditingController();
   final _websiteController = TextEditingController();
+  final _dropOffController = TextEditingController();
 
   @override
   void dispose() {
@@ -27,6 +30,7 @@ class _ProfilepageState extends State<Profilepage> {
     _phoneController.dispose();
     _companyController.dispose();
     _websiteController.dispose();
+    _dropOffController.dispose();
     super.dispose();
   }
 
@@ -76,6 +80,7 @@ class _ProfilepageState extends State<Profilepage> {
       "phone": _phoneController.text.trim(),
       "company": _companyController.text.trim(),
       "website": _websiteController.text.trim(),
+      "drop_off_location": _dropOffController.text.trim(),
     };
     debugPrint("Profile data: $profile");
     // TODO: send `profile` to the API.
@@ -83,6 +88,36 @@ class _ProfilepageState extends State<Profilepage> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text("Profile updated")));
+  }
+
+  Future<void> _logout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Log out"),
+        content: const Text("Are you sure you want to log out?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("Log out", style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    if (!mounted) return;
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => const Login()),
+      (route) => false,
+    );
   }
 
   Widget _field({
@@ -182,6 +217,13 @@ class _ProfilepageState extends State<Profilepage> {
                   keyboardType: TextInputType.url,
                   validator: _validateWebsite,
                 ),
+                _field(
+                  label: "Drop-off Location",
+                  controller: _dropOffController,
+                  hint: "e.g. Westlands, Nairobi",
+                  keyboardType: TextInputType.streetAddress,
+                  validator: (v) => _required(v, "your drop-off location"),
+                ),
                 SizedBox(
                   width: double.infinity,
                   height: 52.0,
@@ -196,6 +238,29 @@ class _ProfilepageState extends State<Profilepage> {
                     onPressed: _saveProfile,
                     child: const Text(
                       "Save Changes",
+                      style: TextStyle(
+                        fontSize: 18.0,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12.0),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52.0,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(color: Colors.red, width: 3.0),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                    ),
+                    onPressed: _logout,
+                    icon: const Icon(Icons.logout),
+                    label: const Text(
+                      "Log Out",
                       style: TextStyle(
                         fontSize: 18.0,
                         fontWeight: FontWeight.bold,
